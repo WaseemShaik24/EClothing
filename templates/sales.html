@@ -1,0 +1,120 @@
+{% extends "StoreNav.html" %}
+{% load static %}
+{% block content %}
+
+<br><br><br><br>
+
+<div class="container mt-5 mb-5 d-flex justify-content-center">
+  <div class="card shadow-lg border-0 rounded-4 w-75">
+    <div class="card-header bg-dark text-white text-center py-4 rounded-top">
+      <h3 class="fw-bold mb-0">🛒 Sales Prediction</h3>
+    </div>
+
+    <div class="card-body p-5">
+      
+      {% if prediction %}
+      <div class="alert alert-success border-0 shadow-sm text-center mb-4 py-3 rounded-4">
+        <h4 class="mb-1 fw-bold">Predicted Item Outlet Sales</h4>
+        <span class="display-6 fw-bold text-success">₹{{ prediction }}</span>
+      </div>
+      {% endif %}
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-danger text-center">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      <form method="POST" action="{% url 'predictsales' %}">
+        {% csrf_token %}
+        
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Item Identifier</label>
+            <input type="text" class="form-control" name="Item_Identifier" value="{{ request.POST.Item_Identifier }}" placeholder="e.g., FDA15">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Item Weight</label>
+            <input type="number" step="0.01" class="form-control" name="Item_Weight" value="{{ request.POST.Item_Weight }}" placeholder="Enter weight">
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Item Fat Content</label>
+            <select class="form-select" name="Item_Fat_Content">
+              <option value="Low Fat" {% if request.POST.Item_Fat_Content == 'Low Fat' %}selected{% endif %}>Low Fat</option>
+              <option value="Regular" {% if request.POST.Item_Fat_Content == 'Regular' %}selected{% endif %}>Regular</option>
+              <option value="Non-Edible" {% if request.POST.Item_Fat_Content == 'Non-Edible' %}selected{% endif %}>Non-Edible</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Item Visibility</label>
+            <input type="number" step="0.0001" class="form-control" name="Item_Visibility" value="{{ request.POST.Item_Visibility }}" placeholder="Visibility score">
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Item Type</label>
+            <input type="text" class="form-control" name="Item_Type" value="{{ request.POST.Item_Type }}" placeholder="e.g., Dairy, Meat">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Item MRP</label>
+            <input type="number" step="0.01" class="form-control" name="Item_MRP" value="{{ request.POST.Item_MRP }}" placeholder="Enter MRP">
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Outlet Identifier</label>
+            <input type="text" class="form-control" name="Outlet_Identifier" value="{{ request.POST.Outlet_Identifier }}" placeholder="e.g., OUT049">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Outlet Establishment Year</label>
+            <input type="number" class="form-control" name="Outlet_Establishment_Year" value="{{ request.POST.Outlet_Establishment_Year }}" placeholder="Year">
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Outlet Size</label>
+            <select class="form-select" name="Outlet_Size">
+              <option value="Small" {% if request.POST.Outlet_Size == 'Small' %}selected{% endif %}>Small</option>
+              <option value="Medium" {% if request.POST.Outlet_Size == 'Medium' %}selected{% endif %}>Medium</option>
+              <option value="High" {% if request.POST.Outlet_Size == 'High' %}selected{% endif %}>High</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Outlet Location Type</label>
+            <select class="form-select" name="Outlet_Location_Type">
+              <option value="Tier 1" {% if request.POST.Outlet_Location_Type == 'Tier 1' %}selected{% endif %}>Tier 1</option>
+              <option value="Tier 2" {% if request.POST.Outlet_Location_Type == 'Tier 2' %}selected{% endif %}>Tier 2</option>
+              <option value="Tier 3" {% if request.POST.Outlet_Location_Type == 'Tier 3' %}selected{% endif %}>Tier 3</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Outlet Type</label>
+          <select class="form-select" name="Outlet_Type">
+            <option value="Supermarket Type1" {% if request.POST.Outlet_Type == 'Supermarket Type1' %}selected{% endif %}>Supermarket Type1</option>
+            <option value="Supermarket Type2" {% if request.POST.Outlet_Type == 'Supermarket Type2' %}selected{% endif %}>Supermarket Type2</option>
+            <option value="Supermarket Type3" {% if request.POST.Outlet_Type == 'Supermarket Type3' %}selected{% endif %}>Supermarket Type3</option>
+            <option value="Grocery Store" {% if request.POST.Outlet_Type == 'Grocery Store' %}selected{% endif %}>Grocery Store</option>
+          </select>
+        </div>
+
+        <div class="text-center">
+          <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill fw-semibold">Predict Sales</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

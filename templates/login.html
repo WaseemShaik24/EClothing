@@ -1,0 +1,140 @@
+{% extends "StoreNav.html" %}
+{% block content %}
+{% load static %}
+<style>
+  /* Login Page Styles */
+  .login-section {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #00b4db 100%);
+    padding: 100px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 90vh;
+  }
+
+  .login-card {
+    background-color: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    padding: 50px 60px;
+    max-width: 500px;
+    width: 100%;
+    animation: fadeIn 1s ease-in-out;
+    position: relative;
+  }
+
+  .login-card h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #1e3c72;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .login-card input {
+    border-radius: 30px;
+    padding: 15px 20px;
+    width: 100%;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+    background-color: #f8f9fc;
+    font-size: 15px;
+    transition: 0.3s;
+  }
+
+  .login-card input:focus {
+    border-color: #2a5298;
+    background-color: #fff;
+    box-shadow: 0 0 8px rgba(42, 82, 152, 0.3);
+  }
+
+  .login-card .orange-button {
+    background: linear-gradient(to right, #ff416c, #ff4b2b);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 14px 40px;
+    display: block;
+    margin: 10px auto 0 auto;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.3s ease;
+  }
+
+  .login-card .orange-button:hover {
+    background: linear-gradient(to right, #2a5298, #1e3c72);
+    transform: scale(1.05);
+  }
+
+  /* Error message styles */
+  .login-card .error-message {
+    background-color: #ffe6e6;
+    color: #d8000c;
+    border: 1px solid #d8000c;
+    padding: 10px 15px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .login-section {
+      padding: 40px 0;
+      min-height: auto;
+    }
+    .login-card {
+      padding: 24px 20px;
+      border-radius: 12px;
+    }
+    .login-card h2 {
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+    .login-card input {
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .login-card .orange-button {
+      padding: 12px 28px;
+      font-size: 15px;
+    }
+    .login-card .error-message {
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+  }
+</style>
+
+<div class="login-section">
+  <div class="login-card">
+    <h2>Login to Your Account</h2>
+
+    <!-- Display Django messages here -->
+    {% if messages %}
+      {% for message in messages %}
+        <div class="error-message">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form id="login-form" method="post" action="{% url 'loginpage' %}">
+      {% csrf_token %}
+      <input type="text" name="uname" placeholder="User Name..." autocomplete="on" required>
+      <input type="password" name="psw" placeholder="Password" autocomplete="on" required>
+      <button type="submit" class="orange-button">Sign In</button>
+    </form>
+
+    <!-- Optional links -->
+    <p style="text-align:center; margin-top:15px;">
+      <a href="{% url 'registerpage' %}">Don't have an account? Sign Up</a>
+    </p>
+  </div>
+</div>
+
+{% endblock %}

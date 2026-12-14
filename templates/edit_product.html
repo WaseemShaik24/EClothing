@@ -1,0 +1,81 @@
+{% extends "adminnav.html" %}
+{% load static %}
+{% block content %}
+
+<br><br><br>    
+<div class="container mt-5 d-flex justify-content-center">
+    <div class="card shadow-lg border-0 rounded-4 w-75">
+        <!-- Card Header -->
+        <div class="card-header bg-dark text-white text-center py-4 rounded-top">
+            <h3 class="fw-bold mb-0">Edit Product</h3>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body bg-light p-5">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- Product Name -->
+                <div class="mb-4">
+                    <label for="product_name" class="form-label fw-semibold">Product Name</label>
+                    <input type="text" class="form-control form-control-lg" id="product_name" name="product_name" value="{{ pr.product_name }}" required>
+                </div>
+
+                <!-- Category -->
+                <div class="mb-4">
+                    <label for="category" class="form-label fw-semibold">Category</label>
+                    <input type="text" class="form-control form-control-lg" id="category" name="category" value="{{ pr.category }}" required>
+                </div>
+
+                <!-- Original Price -->
+                <div class="mb-4">
+                    <label for="original_price" class="form-label fw-semibold">Original Price</label>
+                    <div class="input-group">
+                        <span class="input-group-text">₹</span>
+                        <input type="number" class="form-control form-control-lg" id="original_price" name="original_price" value="{{ pr.original_price }}" required>
+
+                    </div>
+                </div>
+
+                <!-- Discounted Price -->
+                <div class="mb-4">
+                    <label for="discounted_price" class="form-label fw-semibold">Discounted Price</label>
+                    <div class="input-group">
+                        <span class="input-group-text">₹</span>
+                        <input type="number" class="form-control form-control-lg" id="discounted_price" name="discounted_price" value="{{ pr.discounted_price }}">
+                    </div>
+                </div>
+
+                <!-- Features -->
+                <div class="mb-4">
+                    <label for="features" class="form-label fw-semibold">Features</label>
+                    <textarea class="form-control form-control-lg" id="features" name="features" rows="4">{{ pr.features }}</textarea>
+                </div>
+
+                <!-- Product Image -->
+                <div class="mb-4">
+                    <label for="product_image" class="form-label fw-semibold">Product Image</label>
+                    <input type="file" class="form-control form-control-lg" id="product_image" name="product_image">
+                    {% if pr.product_image %}
+                        <img src="{{ pr.product_image.url }}" alt="Product Image" class="img-thumbnail mt-2" style="max-width: 200px;">
+                    {% endif %} 
+                </div>
+
+                <!-- Ratings -->
+                <div class="mb-4">
+                    <label for="ratings" class="form-label fw-semibold">Ratings</label>
+                    <input type="number" class="form-control form-control-lg" id="ratings" name="ratings" min="1" max="5" value="{{ pr.ratings }}">
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-start gap-3">
+                    <button type="submit" class="btn btn-success btn-lg px-4">SAVE</button>
+                    <a href="{% url 'viewproducts' %}" class="btn btn-secondary btn-lg px-4">CANCEL</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

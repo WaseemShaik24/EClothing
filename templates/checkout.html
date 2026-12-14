@@ -1,0 +1,109 @@
+{% extends 'StoreNav.html' %}
+{% load static %}
+{% block content %}
+<br><br><br><br>
+
+<div class="container py-5" style="min-height: 75vh;">
+  <h2 class="font-weight-bold mb-4">Checkout</h2>
+
+  <div class="row">
+    <div class="col-md-7 mb-4">
+      <div class="card border-0 shadow-sm p-4">
+        <h5 class="font-weight-bold mb-3">Shipping &amp; Payment Details</h5>
+        <form method="POST" action="{% url 'checkout' %}">
+          {% csrf_token %}
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label class="font-weight-bold small">Full Name</label>
+              <input type="text" name="full_name" class="form-control" value="{{ user.get_full_name|default:user.username }}" required>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="font-weight-bold small">Phone Number</label>
+              <input type="text" name="phone" class="form-control" placeholder="10-digit mobile number" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="font-weight-bold small">Delivery Address</label>
+            <textarea name="address" rows="2" class="form-control" placeholder="House no., street, landmark" required></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label class="font-weight-bold small">City</label>
+              <input type="text" name="city" class="form-control" required>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="font-weight-bold small">Pincode</label>
+              <input type="text" name="pincode" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="font-weight-bold small">Payment Method</label>
+            <select name="payment_method" class="form-control">
+              <option value="COD">Cash on Delivery (COD)</option>
+              <option value="UPI">UPI / Instant Pay</option>
+              <option value="CARD">Credit / Debit Card</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="font-weight-bold small">Promo / Coupon Code (Optional)</label>
+            <div class="input-group">
+              <input type="text" name="coupon_code" class="form-control" placeholder="Enter coupon code" value="{{ applied_coupon|default:'' }}">
+              <div class="input-group-append">
+                <button type="submit" name="apply_coupon" class="btn btn-outline-dark">Apply</button>
+              </div>
+            </div>
+            {% if active_coupons %}
+              <small class="text-muted">Available codes:
+                {% for c in active_coupons %}
+                  <span class="badge badge-light border">{{ c.code }} ({{ c.discount_percent }}% OFF)</span>
+                {% endfor %}
+              </small>
+            {% endif %}
+          </div>
+
+          <button type="submit" name="place_order" class="btn btn-danger btn-lg btn-block font-weight-bold mt-3">
+            Place Order &bull; ₹{{ final_total }}
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-md-5">
+      <div class="card border-0 shadow-sm p-4">
+        <h5 class="font-weight-bold mb-3">Order Summary</h5>
+        <ul class="list-group list-group-flush mb-3">
+          {% for item in cart_items %}
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div>
+              <strong>{{ item.product_name }}</strong>
+              <div class="small text-muted">Size: {{ item.size }} &times; {{ item.quantity }}</div>
+            </div>
+            <span>₹{{ item.total_price }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="d-flex justify-content-between mb-1">
+          <span>Subtotal</span>
+          <span>₹{{ subtotal }}</span>
+        </div>
+        {% if discount_amount > 0 %}
+        <div class="d-flex justify-content-between text-success mb-1">
+          <span>Coupon ({{ applied_coupon }})</span>
+          <span>-₹{{ discount_amount }}</span>
+        </div>
+        {% endif %}
+        <hr>
+        <div class="d-flex justify-content-between h5 font-weight-bold text-danger">
+          <span>Total Payable</span>
+          <span>₹{{ final_total }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'StoreNav.html' %}
+{% block content %}
+<br><br><br><br>
+
+<div class="container py-5" style="min-height: 75vh;">
+  <div class="card border-0 shadow-sm p-5">
+    <div class="d-flex justify-content-between align-items-start flex-wrap mb-4">
+      <div>
+        <h3 class="font-weight-bold mb-1">Sixteen <em>Clothing</em> — Order Invoice</h3>
+        <p class="text-muted mb-0">Order #{{ order.id }} &bull; {{ order.created_at|date:"M d, Y H:i" }}</p>
+      </div>
+      <div class="mt-2 mt-md-0">
+        <button onclick="window.print()" class="btn btn-dark btn-sm">Print Invoice</button>
+        <a href="{% url 'my_orders' %}" class="btn btn-outline-secondary btn-sm">Back to Orders</a>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <h6 class="font-weight-bold text-uppercase text-muted">Billed To</h6>
+        <p class="mb-0 font-weight-bold">{{ order.full_name }}</p>
+        <p class="mb-0">{{ order.address }}, {{ order.city }} - {{ order.pincode }}</p>
+        <p class="mb-0">Phone: {{ order.phone }}</p>
+      </div>
+      <div class="col-md-6 text-md-right mt-3 mt-md-0">
+        <h6 class="font-weight-bold text-uppercase text-muted">Order Details</h6>
+        <p class="mb-0">Status: <span class="badge badge-info">{{ order.status }}</span></p>
+        <p class="mb-0">Payment: <strong>{{ order.payment_method }}</strong></p>
+        {% if order.coupon_code %}
+          <p class="mb-0 text-success">Coupon: {{ order.coupon_code }} (-₹{{ order.discount_amount }})</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead class="thead-light">
+          <tr>
+            <th>Item</th>
+            <th>Size</th>
+            <th>Unit Price</th>
+            <th>Qty</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in order.items.all %}
+          <tr>
+            <td>{{ item.product_name }}</td>
+            <td>{{ item.size }}</td>
+            <td>₹{{ item.price }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>₹{{ item.subtotal }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          {% if order.discount_amount > 0 %}
+          <tr>
+            <td colspan="4" class="text-right">Coupon Discount</td>
+            <td class="text-success">-₹{{ order.discount_amount }}</td>
+          </tr>
+          {% endif %}
+          <tr>
+            <td colspan="4" class="text-right font-weight-bold">Total Paid</td>
+            <td class="font-weight-bold text-danger">₹{{ order.total_amount }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

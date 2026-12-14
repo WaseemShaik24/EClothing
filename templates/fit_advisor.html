@@ -1,0 +1,102 @@
+{% extends 'StoreNav.html' %}
+{% load static %}
+{% block content %}
+<br><br><br><br>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-lg rounded-lg overflow-hidden">
+        <div class="card-header bg-dark text-white text-center py-4">
+          <h3 class="mb-1 font-weight-bold">AI Fit &amp; Style Advisor</h3>
+          <p class="mb-0 small text-light">Get an instant clothing size recommendation and curated outfit picks</p>
+        </div>
+
+        <div class="card-body p-4">
+          <form method="POST" action="{% url 'fit_advisor' %}">
+            {% csrf_token %}
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label class="font-weight-bold">Height (cm)</label>
+                <input type="number" name="height_cm" class="form-control" value="{{ request.POST.height_cm|default:172 }}" min="120" max="220" required>
+              </div>
+              <div class="form-group col-md-6">
+                <label class="font-weight-bold">Weight (kg)</label>
+                <input type="number" name="weight_kg" class="form-control" value="{{ request.POST.weight_kg|default:68 }}" min="35" max="160" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label class="font-weight-bold">Fit Preference</label>
+                <select name="fit_pref" class="form-control">
+                  <option value="Slim" {% if request.POST.fit_pref == 'Slim' %}selected{% endif %}>Slim Fit</option>
+                  <option value="Regular" {% if request.POST.fit_pref == 'Regular' or not request.POST.fit_pref %}selected{% endif %}>Regular Fit</option>
+                  <option value="Relaxed" {% if request.POST.fit_pref == 'Relaxed' %}selected{% endif %}>Relaxed / Oversized</option>
+                </select>
+              </div>
+              <div class="form-group col-md-6">
+                <label class="font-weight-bold">Occasion / Style</label>
+                <select name="occasion" class="form-control">
+                  <option value="Casual" {% if request.POST.occasion == 'Casual' %}selected{% endif %}>Casual Everyday</option>
+                  <option value="Formal" {% if request.POST.occasion == 'Formal' %}selected{% endif %}>Smart / Office</option>
+                  <option value="Streetwear" {% if request.POST.occasion == 'Streetwear' %}selected{% endif %}>Streetwear</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-danger btn-block font-weight-bold py-2">
+              Calculate My Best Size &amp; Style
+            </button>
+          </form>
+
+          {% if recommendation %}
+          <div class="alert alert-success mt-4 border-0 shadow-sm p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+              <div>
+                <h5 class="font-weight-bold mb-1">Recommended Size: <span class="badge badge-dark px-3 py-2" style="font-size:18px;">{{ recommendation.size }}</span></h5>
+                <p class="mb-1">Estimated Chest: <strong>{{ recommendation.chest }}</strong> &bull; Fit: <strong>{{ recommendation.fit_pref }}</strong></p>
+                <p class="mb-0 small">{{ recommendation.tip }}</p>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if recommended_products %}
+  <div class="mt-5">
+    <h4 class="font-weight-bold text-center mb-4">Recommended For Your Size ({{ recommendation.size }})</h4>
+    <div class="row">
+      {% for product in recommended_products %}
+      <div class="col-md-4 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+          <a href="{% url 'product_detail' product.id %}">
+            {% if product.product_image %}
+              <img src="{{ product.product_image.url }}" class="card-img-top" style="height:240px; object-fit:cover;" alt="{{ product.product_name }}">
+            {% else %}
+              <img src="{% static 'assets/images/product_01.jpg' %}" class="card-img-top" style="height:240px; object-fit:cover;" alt="{{ product.product_name }}">
+            {% endif %}
+          </a>
+          <div class="card-body d-flex flex-column justify-content-between">
+            <div>
+              <h5 class="font-weight-bold">{{ product.product_name }}</h5>
+              <p class="text-danger font-weight-bold mb-2">₹{{ product.effective_price }}</p>
+            </div>
+            <form method="POST" action="{% url 'add_to_cart' product.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="size" value="{{ recommendation.size }}">
+              <button type="submit" class="btn btn-primary btn-sm btn-block">Add Size {{ recommendation.size }} to Cart</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

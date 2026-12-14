@@ -1,0 +1,158 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="Sixteen Clothing - Smart Fashion Store">
+  <meta name="author" content="">
+  <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900&display=swap" rel="stylesheet">
+
+  <title>Sixteen Clothing</title>
+
+  <!-- Bootstrap core CSS -->
+  <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+
+  <!-- Additional CSS Files -->
+  <link rel="stylesheet" href="{% static 'assets/css/fontawesome.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/templatemo-sixteen.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/owl.css' %}">
+</head>
+
+<body>
+
+  <!-- ***** Preloader Start ***** -->
+  <div id="preloader">
+    <div class="jumper">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+  </div>
+  <!-- ***** Preloader End ***** -->
+
+  <!-- Header -->
+  <header class="">
+    <nav class="navbar navbar-expand-lg">
+      <div class="container">
+        <a class="navbar-brand" href="{% url 'indexpage' %}">
+          <h2>Sixteen <em>Clothing</em></h2>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarResponsive"
+          aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+          <ul class="navbar-nav ml-auto align-items-lg-center">
+            <li class="nav-item {% if request.resolver_match.url_name == 'indexpage' %}active{% endif %}">
+              <a class="nav-link" href="{% url 'indexpage' %}">Home</a>
+            </li>
+            <li class="nav-item {% if request.resolver_match.url_name == 'productspage' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}">
+              <a class="nav-link" href="{% url 'productspage' %}">Products</a>
+            </li>
+            <li class="nav-item {% if request.resolver_match.url_name == 'fit_advisor' %}active{% endif %}">
+              <a class="nav-link" href="{% url 'fit_advisor' %}">Fit Advisor</a>
+            </li>
+            <li class="nav-item {% if request.resolver_match.url_name == 'aboutpage' %}active{% endif %}">
+              <a class="nav-link" href="{% url 'aboutpage' %}">About</a>
+            </li>
+            <li class="nav-item {% if request.resolver_match.url_name == 'contactpage' %}active{% endif %}">
+              <a class="nav-link" href="{% url 'contactpage' %}">Contact</a>
+            </li>
+
+            {% if user.is_authenticated %}
+              <li class="nav-item {% if request.resolver_match.url_name == 'wishlist' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'wishlist' %}">
+                  Wishlist {% if nav_wishlist_count %}<span class="badge badge-danger">{{ nav_wishlist_count }}</span>{% endif %}
+                </a>
+              </li>
+              <li class="nav-item {% if request.resolver_match.url_name == 'cart' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'cart' %}">
+                  Cart {% if nav_cart_count %}<span class="badge badge-warning">{{ nav_cart_count }}</span>{% endif %}
+                </a>
+              </li>
+              <li class="nav-item {% if request.resolver_match.url_name == 'my_orders' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'my_orders' %}">Orders</a>
+              </li>
+              <li class="nav-item {% if request.resolver_match.url_name == 'sales' or request.resolver_match.url_name == 'predictsales' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'sales' %}">Sales AI</a>
+              </li>
+              <li class="nav-item ml-lg-2">
+                <form method="POST" action="{% url 'logoutpage' %}" style="display:inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm px-3" style="border-radius:20px;">
+                    Logout ({{ user.first_name|default:user.username }})
+                  </button>
+                </form>
+              </li>
+            {% else %}
+              <li class="nav-item {% if request.resolver_match.url_name == 'cart' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'cart' %}">Cart</a>
+              </li>
+              <li class="nav-item {% if request.resolver_match.url_name == 'loginpage' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'loginpage' %}">Login</a>
+              </li>
+              <li class="nav-item {% if request.resolver_match.url_name == 'registerpage' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'registerpage' %}">Register</a>
+              </li>
+              <li class="nav-item {% if request.resolver_match.url_name == 'adminloginpage' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'adminloginpage' %}">Admin</a>
+              </li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <!-- Header End -->
+
+  <!-- Centered Messages -->
+  {% if messages %}
+    <div style="position: fixed; top: 82px; left: 50%; transform: translateX(-50%); z-index: 1050; width: auto; max-width: 90%;">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show text-center shadow" role="alert" style="min-width: 280px;">
+          {{ message }}
+          <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+      {% endfor %}
+    </div>
+
+    <script>
+      setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(alert => alert.remove());
+      }, 3500);
+    </script>
+  {% endif %}
+
+  <!-- Page Content -->
+  {% block content %}{% endblock %}
+
+  <!-- Bootstrap core JavaScript -->
+  <script src="{% static 'vendor/jquery/jquery.min.js' %}"></script>
+  <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+
+  <!-- Additional Scripts -->
+  <script src="{% static 'assets/js/custom.js' %}"></script>
+  <script src="{% static 'assets/js/owl.js' %}"></script>
+  <script src="{% static 'assets/js/slick.js' %}"></script>
+  <script src="{% static 'assets/js/isotope.js' %}"></script>
+  <script src="{% static 'assets/js/accordions.js' %}"></script>
+
+  <script>
+    cleared[0] = cleared[1] = cleared[2] = 0;
+    function clearField(t){
+      if(!cleared[t.id]){
+        cleared[t.id] = 1;
+        t.value = '';
+        t.style.color = '#fff';
+      }
+    }
+  </script>
+
+</body>
+</html>

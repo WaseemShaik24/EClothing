@@ -1,0 +1,158 @@
+{% extends 'StoreNav.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Page Heading -->
+<div class="page-heading products-heading header-text">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="text-content">
+          <h4>New Arrivals</h4>
+          <h2>Sixteen Products</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Search, Filter & Sort Toolbar -->
+<div class="container mt-4">
+  <div class="card border-0 shadow-sm p-3 mb-4">
+    <form method="GET" action="{% url 'productspage' %}" class="row align-items-center">
+      <div class="col-md-4 mb-2 mb-md-0">
+        <input type="text" name="search" class="form-control" placeholder="Search shirts, pants, styles..." value="{{ search_query }}">
+      </div>
+      <div class="col-md-3 mb-2 mb-md-0">
+        <select name="category" class="form-control">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 mb-2 mb-md-0">
+        <select name="sort" class="form-control">
+          <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Sort: Newest</option>
+          <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>Top Rated</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex">
+        <button type="submit" class="btn btn-danger btn-block mr-1">Filter</button>
+        <a href="{% url 'productspage' %}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Product Section -->
+<div class="products mt-2">
+  <div class="container">
+    <div class="row">
+      {% for product in products %}
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="product-item h-100 d-flex flex-column border rounded overflow-hidden bg-white shadow-sm">
+          <div class="position-relative">
+            <a href="{% url 'product_detail' product.id %}" class="d-block">
+              {% if product.product_image %}
+                <img class="product-img" src="{{ product.product_image.url }}" alt="{{ product.product_name }}"
+                     style="width:100%; height:290px; object-fit:cover;">
+              {% else %}
+                <img class="product-img" src="{% static 'assets/images/product_01.jpg' %}" alt="{{ product.product_name }}"
+                     style="width:100%; height:290px; object-fit:cover;">
+              {% endif %}
+            </a>
+            {% if product.discount_percent > 0 %}
+              <span class="badge badge-danger position-absolute" style="top:12px; left:12px; font-size:12px; padding:6px 10px;">
+                {{ product.discount_percent }}% OFF
+              </span>
+            {% endif %}
+            {% if user.is_authenticated %}
+              <form method="POST" action="{% url 'toggle_wishlist' product.id %}" class="position-absolute" style="top:10px; right:10px;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm {% if product.id in wishlisted_ids %}btn-danger{% else %}btn-light{% endif %} rounded-circle shadow-sm" title="Save to Wishlist">
+                  <i class="fa fa-heart"></i>
+                </button>
+              </form>
+            {% endif %}
+          </div>
+
+          <div class="down-content p-3 d-flex flex-column justify-content-between flex-grow-1">
+            <div>
+              <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <div>
+                  <strong class="text-danger font-weight-bold mr-2" style="font-size:19px;">₹{{ product.effective_price }}</strong>
+                  {% if product.discounted_price and product.original_price > product.discounted_price %}
+                    <del class="text-muted small">₹{{ product.original_price }}</del>
+                  {% endif %}
+                </div>
+                {% if product.discount_percent > 0 %}
+                  <small class="text-success font-weight-bold">{{ product.discount_percent }}% OFF</small>
+                {% endif %}
+              </div>
+              <a href="{% url 'product_detail' product.id %}">
+                <h4 class="font-weight-bold text-dark mb-1">{{ product.product_name }}</h4>
+              </a>
+              <p class="text-muted small mb-2">{{ product.features|default:"Premium quality apparel."|truncatewords:14 }}</p>
+            </div>
+
+            <div>
+              <form method="POST" action="{% url 'add_to_cart' product.id %}" class="mb-2">
+                {% csrf_token %}
+                <div class="input-group input-group-sm">
+                  <select name="size" class="form-control" style="max-width:85px;">
+                    {% for sz in product.size_list %}
+                      <option value="{{ sz }}">{{ sz }}</option>
+                    {% endfor %}
+                  </select>
+                  <div class="input-group-append flex-grow-1">
+                    <button type="submit" class="btn btn-primary btn-block" {% if product.stock == 0 %}disabled{% endif %}>
+                      {% if product.stock == 0 %}Out of Stock{% else %}Add to Cart{% endif %}
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              <div class="d-flex justify-content-between align-items-center small text-muted pt-1 border-top">
+                <span>★ {{ product.ratings }}/5</span>
+                <span class="text-danger font-weight-bold">{{ product.category }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-md-12 text-center py-5">
+        <h4 class="text-muted">No matching products found.</h4>
+        <a href="{% url 'productspage' %}" class="btn btn-outline-danger mt-2">Show All Products</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .product-item .down-content span,
+  .product-item .down-content h6 {
+    position: static !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: auto !important;
+  }
+</style>
+
+<footer>
+  <div class="container">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="inner-content">
+          <p>Copyright &copy; Sixteen Clothing Store</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+{% endblock %}

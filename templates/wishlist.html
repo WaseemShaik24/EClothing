@@ -1,0 +1,52 @@
+{% extends 'StoreNav.html' %}
+{% load static %}
+{% block content %}
+<br><br><br><br>
+
+<div class="container py-5" style="min-height: 75vh;">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="font-weight-bold mb-0">My Wishlist</h2>
+    <a href="{% url 'productspage' %}" class="btn btn-outline-secondary btn-sm">Browse More</a>
+  </div>
+
+  {% if wishlist_items %}
+  <div class="row">
+    {% for item in wishlist_items %}
+    <div class="col-md-4 mb-4">
+      <div class="card border-0 shadow-sm h-100">
+        <a href="{% url 'product_detail' item.product.id %}">
+          {% if item.product.product_image %}
+            <img src="{{ item.product.product_image.url }}" class="card-img-top" style="height:250px; object-fit:cover;" alt="{{ item.product.product_name }}">
+          {% else %}
+            <img src="{% static 'assets/images/product_01.jpg' %}" class="card-img-top" style="height:250px; object-fit:cover;" alt="{{ item.product.product_name }}">
+          {% endif %}
+        </a>
+        <div class="card-body d-flex flex-column justify-content-between">
+          <div>
+            <h5 class="font-weight-bold mb-1">{{ item.product.product_name }}</h5>
+            <p class="text-danger font-weight-bold">₹{{ item.product.effective_price }}</p>
+          </div>
+          <div class="d-flex">
+            <form method="POST" action="{% url 'add_to_cart' item.product.id %}" class="flex-grow-1 mr-2">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary btn-sm btn-block">Move to Cart</button>
+            </form>
+            <form method="POST" action="{% url 'toggle_wishlist' item.product.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <h4 class="text-muted">Your wishlist is empty.</h4>
+    <a href="{% url 'productspage' %}" class="btn btn-danger mt-3">Explore Products</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

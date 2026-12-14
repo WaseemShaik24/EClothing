@@ -1,0 +1,135 @@
+{% extends "StoreNav.html" %}
+{% block content %}
+{% load static %}
+<style>
+  /* Registration Page Styles (scoped to this page) */
+  .register-section {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #00b4db 100%);
+    padding: 100px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 90vh;
+  }
+
+  .register-card {
+    background-color: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    padding: 50px 60px;
+    max-width: 900px;
+    width: 100%;
+    animation: fadeIn 1s ease-in-out;
+  }
+
+  .register-card h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #1e3c72;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .register-card input {
+    border-radius: 30px;
+    padding: 15px 20px;
+    width: 100%;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+    background-color: #f8f9fc;
+    font-size: 15px;
+    transition: 0.3s;
+  }
+
+  .register-card input:focus {
+    border-color: #2a5298;
+    background-color: #fff;
+    box-shadow: 0 0 8px rgba(42, 82, 152, 0.3);
+  }
+
+  .register-card .orange-button {
+    background: linear-gradient(to right, #ff416c, #ff4b2b);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 14px 40px;
+    display: block;
+    margin: 10px auto 0 auto;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.3s ease;
+  }
+
+  .register-card .orange-button:hover {
+    background: linear-gradient(to right, #2a5298, #1e3c72);
+    transform: scale(1.05);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .register-section {
+      padding: 40px 0;
+      min-height: auto;
+    }
+    .register-card {
+      padding: 24px 20px;
+      border-radius: 12px;
+    }
+    .register-card h2 {
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+    .register-card input {
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .register-card .orange-button {
+      padding: 12px 28px;
+      font-size: 15px;
+    }
+  }
+</style>
+<div class="register-section">
+  <div class="register-card">
+    <h2>Create Your Account</h2>
+    <form id="contact-form" method="post">
+      {% csrf_token %}
+      <div class="row">
+        <div class="col-lg-6">
+          <input type="text" name="fname" placeholder="First Name..." required>
+        </div>
+        <div class="col-lg-6">
+          <input type="text" name="lname" placeholder="Last Name..." required>
+        </div>
+        <div class="col-lg-6">
+          <input type="text" name="uname" placeholder="User Name..." required>
+        </div>
+        <div class="col-lg-6">
+          <input type="email" name="email" placeholder="Your E-mail..." required>
+        </div>
+        <div class="col-lg-6">
+          <input type="password" name="psw" placeholder="Password" required>
+        </div>
+        <div class="col-lg-6">
+          <input type="password" name="psw1" placeholder="Confirm Password" required>
+        </div>
+        <div class="col-lg-12">
+          <button type="submit" class="orange-button">Sign Up</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% for i in messages %}
+  <script>alert("{{ i }}")</script>
+{% endfor %}
+
+
+
+{% endblock %}
